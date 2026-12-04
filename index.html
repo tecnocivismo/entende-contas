@@ -281,36 +281,351 @@ nav a:hover{color:var(--text);}
       </svg>
       entende-<span class="brand-accent">contas</span>
     </a>
-    <p>Parte do <a href="https://tecnocivismo.com.br" style="color:var(--green-l);">Tecno Civismo</a> · Pinheiro, MA · Projeto cidadão independente</p>
+    <p><a href="https://tecnocivismo.com.br" style="color:var(--green-l);">Tecno Civismo</a> · Pinheiro, MA · Projeto cidadão independente</p>
     <a href="https://github.com/tecnocivismo" style="color:var(--muted);">Código aberto no GitHub</a>
   </footer>
 </div>
 
 <script>
-// Dados reais via proxy Cloudflare Function (CORS da API bloqueia fetch direto)
-let MUN = null, FISCAL = null, EMENDAS = null;
 
-async function loadData() {
+const BASE = '/api/municipios';
+const IBGE = '2108603';
+
+function fmt(v, unit) {
+  if (v == null) return '—';
+  if (unit && unit.includes('R$')) {
+    if (Math.abs(v) >= 1e9) return 'R$ ' + (v/1e9).toFixed(2) + ' bi';
+    if (Math.abs(v) >= 1e6) return 'R$ ' + (v/1e6).toFixed(2) + ' mi';
+    if (Math.abs(v) >= 1e3) return 'R$ ' + (v/1e3).toFixed(1) + ' mil';
+    return 'R$ ' + v.toFixed(2);
+  }
+  if (unit === '%') return v.toFixed(1) + '%';
+  return String(v);
+}
+
+function nota(n) {
+  if (!n) return '—';
+  const s = String(n);
+  if (s.startsWith('A')) return 'nota-a';
+  if (s.startsWith('B')) return 'nota-b';
+  return 'nota-c';
+}
+
+function barClass(pct) {
+  if (pct > 85) return 'danger';
+  if (pct > 65) return 'warn';
+  return '';
+}
+
+async function fetchJSON(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function ind(data, code) {
+  const d = data?.indicadores?.[code];
+  return d || null;
+}
+
+function val(data, code) {
+  const d = ind(data, code);
+  return d ? d.value : null;
+}
+
+function valFmt(data, code) {
+  const d = ind(data, code);
+  if (!d) return '—';
+  return fmt(d.value, d.unit);
+}
+
+// ── Carrega tudo ──────────────────────────────────────────────
+async function loadAll() {
   try {
-    const [munRes, fiscalRes, emendasRes] = await Promise.all([
-      fetch('/api/municipios/2108603'),
-      fetch('/api/municipios/2108603/fiscal'),
-      fetch('/api/municipios/2108603/emendas'),
+    const [mun, fiscal, emendas] = await Promise.all([
+      fetchJSON(`${BASE}/${IBGE}`),
+      fetchJSON(`${BASE}/${IBGE}/fiscal`),
+      fetchJSON(`${BASE}/${IBGE}/emendas`),
     ]);
-    if (!munRes.ok || !fiscalRes.ok || !emendasRes.ok) throw new Error('Falha ao carregar dados');
-    MUN = await munRes.json();
-    FISCAL = await fiscalRes.json();
-    EMENDAS = await emendasRes.json();
-    loadAll();
-  } catch (e) {
-    document.body.insertAdjacentHTML('afterbegin',
-      '<div style="background:#3a1f1f;color:#e7a0a0;font-size:13px;padding:10px 16px;text-align:center;">Não foi possível carregar os dados agora. Tente novamente em instantes.</div>');
+
+    renderStats(mun);
+    renderCapag(mun);
+    renderFiscalGrid(mun, fiscal);
+    renderDespesas(mun);
+    renderReceitas(mun);
+    renderEmendas(emendas);
+    renderSocial(mun);
+
+  } catch(e) {
     console.error(e);
+    document.querySelectorAll('.loading').forEach(el => {
+      el.innerHTML = `<span class="error-msg">Não foi possível carregar os dados. <a href="#" onclick="location.reload()" style="color:var(--green-l);">Tentar novamente</a></span>`;
+    });
   }
 }
 
+function renderStats(mun) {
+  const rcl  = ind(mun, 'rcl');
+  const desp = ind(mun, 'despesa_total');
+  const inv  = ind(mun, 'investimento');
+  const aut  = ind(mun, 'autonomia_financeira');
 
-loadData();
+  document.getElementById('stat-row').innerHTML = `
+    <div class="stat-cell">
+      <div class="stat-val">${fmt(rcl?.value, rcl?.unit)}</div>
+      <div class="stat-label">Receita Corrente Líquida</div>
+      <div class="stat-note">${rcl?.year || ''}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">${fmt(desp?.value, desp?.unit)}</div>
+      <div class="stat-label">Despesa total</div>
+      <div class="stat-note">${desp?.year || ''}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">${fmt(inv?.value, inv?.unit)}</div>
+      <div class="stat-label">Investimentos realizados</div>
+      <div class="stat-note">${inv?.year || ''}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val" style="color:${aut?.value > 15 ? 'var(--green-l)' : 'var(--yellow)'};">${fmt(aut?.value, aut?.unit)}</div>
+      <div class="stat-label">Autonomia financeira</div>
+      <div class="stat-note">Receita própria / receita total</div>
+    </div>
+  `;
+}
+
+function renderCapag(mun) {
+  const cnota = ind(mun, 'capag_nota');
+  const cend  = ind(mun, 'capag_endividamento_nota');
+  const cliq  = ind(mun, 'capag_liquidez_nota');
+  const cpoup = ind(mun, 'capag_poupanca_nota');
+
+  const notaGeral = cnota?.value ? String(cnota.value) : '—';
+  document.getElementById('capag-row').innerHTML = `
+    <div class="capag-row">
+      <div class="capag-card">
+        <div class="capag-label">Nota geral</div>
+        <div class="capag-nota ${nota(notaGeral)}">${notaGeral}</div>
+        <div class="capag-desc">Avaliação consolidada CAPAG do Tesouro Nacional. Municípios com nota A têm acesso facilitado a crédito federal.</div>
+        ${cnota?.alerta ? `<div style="margin-top:10px;font-size:11px;color:var(--yellow);">⚠ ${cnota.alerta}</div>` : ''}
+      </div>
+      <div class="capag-card">
+        <div class="capag-label">Endividamento</div>
+        <div class="capag-nota ${nota(String(cend?.value || ''))}">${cend?.value || '—'}</div>
+        <div class="capag-desc">Relação entre a dívida consolidada e a receita corrente líquida. Mede o grau de comprometimento do município com dívidas.</div>
+      </div>
+      <div class="capag-card">
+        <div class="capag-label">Liquidez</div>
+        <div class="capag-nota ${nota(String(cliq?.value || ''))}">${cliq?.value || '—'}</div>
+        <div class="capag-desc">Capacidade de pagar obrigações de curto prazo. Medida pela relação entre restos a pagar e disponibilidade de caixa.</div>
+      </div>
+    </div>
+    <div class="fonte">Fonte: <a href="${cnota?.source_url || '#'}" target="_blank" rel="noopener">Tesouro Nacional — CAPAG</a> · Ano: ${cnota?.year || '—'}</div>
+  `;
+}
+
+function renderFiscalGrid(mun, fiscal) {
+  const percPes = ind(mun, 'perc_pessoal_rcl');
+  const percInv = ind(mun, 'perc_investimento_rcl');
+  const percEnd = ind(mun, 'perc_endividamento_rcl');
+  const reg     = ind(mun, 'regra_ouro');
+  const rcl     = ind(fiscal, 'rcl') || ind(mun, 'rcl');
+  const depPes  = ind(fiscal, 'despesa_pessoal') || ind(mun, 'despesa_pessoal');
+  const inv     = ind(fiscal, 'investimento') || ind(mun, 'investimento');
+  const caixa   = ind(mun, 'caixa');
+
+  const pPes = percPes?.value || 0;
+  const pInv = percInv?.value || 0;
+  const pEnd = percEnd?.value || 0;
+
+  document.getElementById('fiscal-grid').innerHTML = `
+    <div class="fiscal-card">
+      <div class="fiscal-card-label">Despesa com pessoal / RCL</div>
+      <div class="fiscal-card-val">${fmt(pPes, '%')}</div>
+      <div class="bar-wrap"><div class="bar-fill ${barClass(pPes)}" style="width:${Math.min(pPes,100)}%;"></div></div>
+      <div class="fiscal-card-sub">Limite LRF: 60% · ${pPes <= 54 ? '✓ Dentro do limite prudencial' : pPes <= 60 ? '⚠ Próximo do limite' : '✗ Acima do limite'}</div>
+      ${pPes > 54 ? `<div class="fiscal-card-alert ${pPes > 60 ? 'danger' : 'warn'}">${pPes > 60 ? 'Acima do limite da LRF — vedado novos gastos com pessoal.' : 'No limite prudencial — cuidado com contratações.'}</div>` : ''}
+    </div>
+    <div class="fiscal-card">
+      <div class="fiscal-card-label">Investimento / RCL</div>
+      <div class="fiscal-card-val">${fmt(pInv, '%')}</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(pInv * 2.5, 100)}%;"></div></div>
+      <div class="fiscal-card-sub">Acima de 15% indica boa capacidade de investimento</div>
+    </div>
+    <div class="fiscal-card">
+      <div class="fiscal-card-label">Endividamento / RCL</div>
+      <div class="fiscal-card-val">${fmt(pEnd, '%')}</div>
+      <div class="bar-wrap"><div class="bar-fill ${barClass(pEnd / 1.2)}" style="width:${Math.min(pEnd/1.2,100)}%;"></div></div>
+      <div class="fiscal-card-sub">Limite: 120% da RCL</div>
+    </div>
+    <div class="fiscal-card">
+      <div class="fiscal-card-label">Caixa disponível</div>
+      <div class="fiscal-card-val">${fmt(caixa?.value, caixa?.unit)}</div>
+      <div class="fiscal-card-sub">Disponibilidade de caixa bruta · ${caixa?.year || '—'}</div>
+    </div>
+  `;
+}
+
+function renderDespesas(mun) {
+  const rows = [
+    { label: 'Despesa total',     code: 'despesa_total',   desc: 'Soma de todas as despesas do município' },
+    { label: 'Despesa corrente',  code: 'despesa_corrente', desc: 'Custeio e manutenção dos serviços' },
+    { label: 'Pessoal e encargos', code: 'despesa_pessoal', desc: 'Folha de pagamento e encargos previdenciários' },
+    { label: 'Saúde',             code: 'despesa_saude',   desc: 'Gastos com ações e serviços de saúde' },
+    { label: 'Educação',          code: 'despesa_educacao', desc: 'Manutenção e desenvolvimento do ensino' },
+    { label: 'Juros e encargos',  code: 'despesa_juros',   desc: 'Serviço da dívida — juros pagos' },
+    { label: 'Despesa de capital', code: 'despesa_capital', desc: 'Obras, equipamentos e investimentos' },
+  ];
+
+  const dtotal = val(mun, 'despesa_total') || 1;
+
+  const rowsHtml = rows.map(r => {
+    const d = ind(mun, r.code);
+    if (!d) return '';
+    const pct = (d.value / dtotal * 100);
+    const bclass = r.code === 'despesa_pessoal' && pct > 50 ? 'warn' : '';
+    return `
+      <tr>
+        <td class="td-name">${r.label}<br><span style="font-size:11px;color:var(--muted);font-weight:400;">${r.desc}</span></td>
+        <td class="td-val">${fmt(d.value, d.unit)}</td>
+        <td class="td-pct">
+          <span style="font-size:12px;color:var(--muted);">${pct.toFixed(1)}%</span>
+          <div class="bar-wrap" style="width:100px;"><div class="bar-fill ${bclass}" style="width:${Math.min(pct,100)}%;"></div></div>
+        </td>
+        <td>${d.year}</td>
+        <td><a href="${d.source_url}" target="_blank" rel="noopener" style="font-size:11px;color:var(--muted);">${d.source}</a></td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('despesas-table').innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>Função</th><th style="text-align:right;">Valor</th>
+        <th style="text-align:right;">% do total</th><th>Ano</th><th>Fonte</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <p class="fonte">Valores em Reais (R$). Clique na fonte para acessar os dados originais.</p>
+  `;
+}
+
+function renderReceitas(mun) {
+  const rows = [
+    { label: 'Receita Corrente Líquida (RCL)', code: 'rcl',           desc: 'Base de cálculo para limites fiscais' },
+    { label: 'Receita corrente',               code: 'receita_corrente', desc: 'Soma das receitas regulares do município' },
+    { label: 'Receita tributária',             code: 'receita_tributaria', desc: 'ISS, IPTU, ITBI e outros tributos próprios' },
+    { label: 'Transferências da União',        code: 'transf_uniao',  desc: 'FPM, SUS, FNDE e demais repasses federais' },
+    { label: 'FPM',                            code: 'transf_fpm',    desc: 'Fundo de Participação dos Municípios' },
+    { label: 'Transferências dos estados',     code: 'transf_estados', desc: 'ICMS, IPVA e outros repasses estaduais' },
+    { label: 'Transferências voluntárias',     code: 'transf_voluntarias', desc: 'Convênios e emendas parlamentares' },
+  ];
+
+  const rcl = val(mun, 'rcl') || 1;
+
+  const rowsHtml = rows.map(r => {
+    const d = ind(mun, r.code);
+    if (!d) return '';
+    const pct = (d.value / rcl * 100);
+    return `
+      <tr>
+        <td class="td-name">${r.label}<br><span style="font-size:11px;color:var(--muted);font-weight:400;">${r.desc}</span></td>
+        <td class="td-val">${fmt(d.value, d.unit)}</td>
+        <td class="td-pct">
+          <span style="font-size:12px;color:var(--muted);">${pct.toFixed(1)}%</span>
+          <div class="bar-wrap" style="width:100px;"><div class="bar-fill" style="width:${Math.min(pct,100)}%;"></div></div>
+        </td>
+        <td>${d.year}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('receitas-table').innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>Fonte</th><th style="text-align:right;">Valor</th>
+        <th style="text-align:right;">% da RCL</th><th>Ano</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <p class="fonte">Dependência de transferências: <strong style="color:var(--text);">${valFmt(mun, 'dependencia_transferencias')}</strong> — quanto maior, menor a autonomia fiscal do município.</p>
+  `;
+}
+
+function renderEmendas(emendas) {
+  if (!emendas?.parlamentares?.length) {
+    document.getElementById('emendas-list').innerHTML = `<p style="color:var(--muted);font-size:13px;">Nenhum dado de emendas disponível para este ano.</p>`;
+    return;
+  }
+
+  const total = emendas.total;
+  const parl  = emendas.parlamentares.slice(0, 10);
+
+  const items = parl.map(p => `
+    <div class="emenda-item">
+      <div>
+        <div class="emenda-parl">${escTxt(p.nome)}</div>
+        <div class="emenda-areas">${(p.areas || []).map(escTxt).join(' · ') || '—'}</div>
+      </div>
+      <div class="emenda-count">${p.count} emenda${p.count !== 1 ? 's' : ''}</div>
+      <div class="emenda-val">${fmt(p.valor_total, 'R$')}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('emendas-list').innerHTML = `
+    <div style="margin-bottom:16px;display:flex;gap:24px;flex-wrap:wrap;">
+      <div><span style="font-size:28px;font-weight:800;color:var(--green-l);letter-spacing:-.04em;">${fmt(total, 'R$')}</span><br><span style="font-size:12px;color:var(--muted);">Total de emendas Pix em ${emendas.year}</span></div>
+      <div><span style="font-size:28px;font-weight:800;color:var(--text);letter-spacing:-.04em;">${emendas.count}</span><br><span style="font-size:12px;color:var(--muted);">emendas de ${parl.length} parlamentares</span></div>
+    </div>
+    <div class="emenda-list">${items}</div>
+    <p class="fonte">Fonte: Portal da Transparência do Governo Federal · Ano: ${emendas.year}</p>
+  `;
+}
+
+function renderSocial(mun) {
+  const rows = [
+    { label: 'Gasto com saúde',        code: 'despesa_saude',          meta: '15% da RCL', pctCode: 'perc_saude_receita' },
+    { label: 'Gasto com educação',      code: 'despesa_educacao',       meta: '25% da receita', pctCode: 'perc_educacao_receita' },
+    { label: 'Gasto saúde per capita',  code: 'gasto_saude_per_capita', meta: 'R$/habitante', pctCode: null },
+    { label: 'Gasto edu. per capita',   code: 'gasto_educacao_per_capita', meta: 'R$/habitante', pctCode: null },
+    { label: 'Leitos SUS por mil hab.', code: 'leitos_por_mil',         meta: 'Meta ≥ 2', pctCode: null },
+    { label: 'Cobertura APS',           code: 'cobertura_aps',          meta: 'Meta ≥ 90%', pctCode: null },
+  ];
+
+  const rowsHtml = rows.map(r => {
+    const d    = ind(mun, r.code);
+    const pctd = r.pctCode ? ind(mun, r.pctCode) : null;
+    if (!d) return '';
+    const pct = pctd?.value || null;
+    let badgeHtml = '';
+    if (r.pctCode === 'perc_saude_receita'    && pct != null) badgeHtml = pct >= 15 ? '<span class="badge badge-ok">✓ Cumpre</span>' : '<span class="badge badge-danger">✗ Abaixo do mínimo</span>';
+    if (r.pctCode === 'perc_educacao_receita' && pct != null) badgeHtml = pct >= 25 ? '<span class="badge badge-ok">✓ Cumpre</span>' : '<span class="badge badge-danger">✗ Abaixo do mínimo</span>';
+    return `
+      <tr>
+        <td class="td-name">${r.label}</td>
+        <td class="td-val">${fmt(d.value, d.unit)}</td>
+        <td>${pct != null ? fmt(pct,'%') + ' da receita' : r.meta}</td>
+        <td>${badgeHtml}</td>
+        <td style="font-size:11px;color:var(--muted);">${d.year}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('social-table').innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>Indicador</th><th style="text-align:right;">Valor</th><th>Referência</th><th>Situação</th><th>Ano</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <p class="fonte">Mínimos constitucionais: 15% da RCL em saúde e 25% da receita em educação.</p>
+  `;
+}
+
+function escTxt(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+loadAll();
+
 </script>
 </body>
 </html>
