@@ -2,3 +2,4 @@ node_modules/
 .wrangler/
 public/
 .DS_Store
+_worker.bundle/
