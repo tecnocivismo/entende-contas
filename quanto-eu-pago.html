@@ -14,47 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
 <style>
-:root {
-  --bg: #0F1A13; --surface: #162019; --surface2: #1C2A1F; --line: #253028;
-  --text: #E8F0EA; --muted: #7A9B82; --green: #2C6E49; --green-l: #52B788;
-  --green-xl: #95D5B2; --yellow: #E8C94E; --red: #E07070;
-  --font: Inter, system-ui, sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;}
-a{color:inherit;text-decoration:none;}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:2px;}
-.skip-link{position:fixed;left:12px;top:12px;z-index:200;padding:10px 14px;background:var(--green-xl);color:var(--bg);font-weight:700;transform:translateY(-160%);}
-.skip-link:focus{transform:translateY(0);}
-.shell{max-width:1120px;margin:0 auto;padding:0 28px;}
-.site-header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:100;}
-.brand{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.03em;}
-.brand-accent{color:var(--green-l);}
-nav{display:flex;gap:22px;color:var(--muted);font-size:13px;font-weight:500;}
-nav a:hover{color:var(--text);}
-.hero{padding:72px 0 56px;border-bottom:1px solid var(--line);}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--green-l);margin-bottom:14px;}
-.hero h1{font-size:clamp(44px,7vw,76px);font-weight:800;letter-spacing:-.06em;line-height:.97;max-width:18ch;margin-bottom:24px;}
-.hero h1 em{font-style:normal;color:var(--green-l);}
-.hero-lead{max-width:55ch;color:var(--muted);font-size:17px;line-height:1.65;margin-bottom:36px;}
-.section{padding:60px 0;border-top:1px solid var(--line);}
-.section-title{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.04em;margin-bottom:6px;}
-.section-sub{color:var(--muted);font-size:14px;margin-bottom:28px;}
-.data-table{width:100%;border-collapse:collapse;font-size:13px;}
-.data-table th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
-.data-table td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle;}
-.data-table tr:last-child td{border-bottom:none;}
-.data-table tr:hover td{background:var(--surface2);}
-.table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
-.table-scroll:focus-visible{outline:2px solid var(--green-l);outline-offset:3px;}
-.td-name{font-weight:600;}
-.td-val{font-variant-numeric:tabular-nums;text-align:right;}
-.fonte{margin-top:16px;color:var(--muted);font-size:11px;}
-.fonte a{color:var(--green-l);}
-.site-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:28px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;margin-top:48px;}
-
 /* ── QUANTO EU PAGO ── */
 .notice{border:1px solid var(--line);border-left:3px solid var(--yellow);background:var(--surface);padding:16px 18px;font-size:13px;line-height:1.65;margin-top:24px;}
 .notice strong{color:var(--yellow);}
@@ -77,7 +38,7 @@ nav a:hover{color:var(--text);}
 .tax-desc{font-size:14px;margin:6px 0 8px;}
 .tax-meta{font-size:12px;color:var(--muted);}
 .pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:2px;background:rgba(232,201,78,.15);color:var(--yellow);margin-left:6px;vertical-align:middle;}
-.auto-box{border:1px solid var(--line);background:var(--surface);padding:20px;margin-top:20px;}
+.auto-box{border:1px solid var(--line);background:var(--surface);padding:20px;margin-tor:20px;}
 .auto-box h3{font-size:18px;font-weight:800;letter-spacing:-.02em;}
 .auto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0;}
 .auto-cell{background:var(--surface);padding:14px;}
@@ -99,15 +60,10 @@ details.panel .panel-body{padding:0 18px 18px;}
 @media(max-width:700px){.auto-grid{grid-template-columns:1fr;}.two-col{grid-template-columns:1fr;}.reg-item{grid-template-columns:28px 1fr;}}
 
 @media(max-width:700px){
-  .shell{padding:0 18px;}
-  nav{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;order:3;}
-  .site-header{min-height:60px;position:static;flex-wrap:wrap;padding:12px 0;}
   .header-place{margin-left:auto;}
   .data-table{min-width:680px;}
-  .hero{padding:48px 0 40px;}
 }
 @media(max-width:420px){.header-place{font-size:10px!important;}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
 </style>
 </head>
 <body>
@@ -265,9 +221,9 @@ details.panel .panel-body{padding:0 18px 18px;}
       <div class="tax-card">
         <div class="tax-card-top">
           <div><span class="tax-code">Anexo V · art. 111</span><div class="tax-desc" style="margin-bottom:0;"><strong>Taxa de Licença e Verificação Fiscal de Localização e Funcionamento (alvará)</strong></div></div>
-          <div class="tax-rate" id="alvara-faixa">Tabela V.1</div>
+          <div class="tax-rate" id="alvara-fixa">Tabela V.1</div>
         </div>
-        <p class="tax-meta" style="margin-top:8px;">O licenciamento inicial e as alterações seguem a Tabela V.1 (procure sua atividade acima). Atividades de baixo risco não pagam a taxa (art. 111, § 4º); o MEI é isento (art. 117, I). O valor do licenciamento inicial é proporcional aos meses restantes do ano (art. 113, § 1º).</p>
+        <p class="tax-meta" style="margin-top:8px;">O licenciamento inicial e as alterações seguem a Tabela V.1 (procure sua atividade acima). Atividades de baixo risco não pagam a taxa (art. 111, § 4¼); o MEI �) isento (art. 117, I). O valor do licenciamento inicial é proporcional aos meses restantes do ano (art. 113, § 1º).</p>
         <details class="panel" style="margin-top:12px;">
           <summary>Incidência anual (médio e alto risco): Tabela V.2</summary>
           <div class="panel-body">
@@ -282,7 +238,7 @@ details.panel .panel-body{padding:0 18px 18px;}
           <div><span class="tax-code">Anexo XVI · art. 129</span><div class="tax-desc" style="margin-bottom:0;"><strong>Taxa do Serviço de Vigilância Sanitária (TVS)</strong></div></div>
           <div class="tax-rate">Por área/ano</div>
         </div>
-        <p class="tax-meta" style="margin-top:8px;">Cobrada à parte do alvará (art. 131, § 3º). Isentos: baixo risco e MEI (art. 132). Vistoria de veículo: R$ 15,00 (produtos de interesse da saúde) e R$ 20,00 (transporte de pacientes).</p>
+        <p class="tax-meta" style="margin-top:8px;">Cobrada à parte do alvará (art. 131, § 3¼). Isentos: baixo risco e MEI (art. 132). Vistoria de veiculo: R$ 15,00 (produtos de interesse da saúde) e R$ 20,00 (transporte de pacientes).</p>
         <details class="panel" style="margin-top:12px;">
           <summary>Licença sanitária por área do estabelecimento (Tabela I)</summary>
           <div class="panel-body">
@@ -292,11 +248,11 @@ details.panel .panel-body{padding:0 18px 18px;}
       </div>
 
       <div class="tax-card">
-        <p class="tax-desc" style="margin-top:0;"><strong>Certidão Municipal de Conformidade de Uso e Ocupação do Solo</strong> — R$ 886,40 por certidão (art. 128). Validade de 1 ano; o pedido é decidido em 30 dias e, passado o prazo sem decisão, considera-se aprovado tacitamente (art. 127). Isentos: MEI e Reurb-S (art. 128, § 3º).</p>
+        <p class="tax-desc" style="margin-top:0;"><strong>Certidão Municipal de Conformidade de Uso e Ocupação do Solo</strong> — R$ 886,40 por certidhão (art. 128). Validade de 1 ano; o pedido é decidido em 30 dias e, passado o prazo sem decisão, considera-se aprovado tacitamente (art. 127). Isentos: MEI e Reurb-S (art. 128, § 3º).</p>
       </div>
 
       <div class="tax-card">
-        <p class="tax-desc" style="margin-top:0;"><strong>Taxa de Manejo de Resíduos Sólidos Urbanos (TMRSU)</strong> — TMRSU anual = VB × FU × FA × FF (art. 137). O Anexo XI traz VB de R$ 120,00 por unidade edificada e fatores de referência, <em>a confirmar por estudo de custo do serviço</em> (art. 137, § 4º). Tarifa social: isenção para imóvel de até 50 m² do CadÚnico com único imóvel; redução de 50% para demais famílias do CadÚnico com renda per capita de até meio salário mínimo (art. 139).</p>
+        <p class="tax-desc" style="margin-top:0;"><strong>Taxa de Manejo de Resíduos Sólidos Urbanos (TMRSU)</strong> — TMRSU anual = VB × FE × FA × FF (art. 137). O Anexo XI traz VB de R$ 120,00 por unidade edificada e fatores de referência, <em>a confirmar por estudo de custo do serviço</em> (art. 137, § 4º). Tarifa social: isenção para imóvel de até 50 m² do CadÚnico com único imóvel; redulção de 50% para demais famílias do CadÚnico com renda per capita de até meio salário mínimo (art. 139).</p>
         <details class="panel" style="margin-top:12px;">
           <summary>Fatores de referência do Anexo XI</summary>
           <div class="panel-body">
@@ -316,7 +272,7 @@ details.panel .panel-body{padding:0 18px 18px;}
           <li><strong>Imóvel não edificado ou sem ligação regular</strong> em logradouro com iluminação: testada em metros × R$ 0,16 por ano (art. 149, II).</li>
           <li><strong>Evento em logradouro público:</strong> área em m² × dias do evento × R$ 0,50, com mínimo de R$ 200,00 por evento (art. 149, III).</li>
         </ul>
-        <p class="tax-meta" style="margin-top:8px;">Isentos: consumidor residencial até 50 kWh/mês e Tarifa Social até 100 kWh/mês (art. 149, § 1º). Novos contribuintes da COSIP só a partir do início dos efeitos da lei (art. 220, I).</p>
+        <p class="tax-meta" style="margin-top:8px;">Isentos: consumidor residencial até 50 kWh/mês e Tarifa Social até 100 kWh/mês (art. 149, § 1¼). Novos contribuintes da COSIP só a partir do início dos efeitos da lei (art. 220, I).</p>
       </div>
 
       <div class="tax-card">
@@ -337,10 +293,9 @@ details.panel .panel-body{padding:0 18px 18px;}
     <p class="eyebrow">Como ficar em dia</p>
     <h2 class="section-title">Passo a passo da regularização</h2>
     <p class="section-sub">O que a lei pede de quem presta serviço ou tem comércio, e o que fazer se já houver débito.</p>
-
     <ol class="reg-list">
       <li class="reg-item"><div class="reg-num">1</div><div><strong>Inscreva-se no Cadastro Econômico Municipal</strong> antes de começar (art. 107, I). Comunique alteração de endereço, atividade ou área em 30 dias (art. 118) e o encerramento em 30 dias (art. 107, VI). Multas: R$ 50,00 (pessoa natural) ou R$ 200,00 (pessoa jurídica) por não se inscrever; R$ 150,00 por não comunicar alteração (Anexo XIV).</div></li>
-      <li class="reg-item"><div class="reg-num">2</div><div><strong>Ative o DTE</strong> (Domicílio Tributário Eletrônico): obrigatório para pessoas jurídicas e equiparadas inscritas no Cadastro Econômico, facultativo para pessoa natural. A ciência de uma comunicação vale no dia da consulta ou, se não houver consulta, no 15º dia da disponibilização (art. 23).</div></li>
+      <li class="reg-item"><div class="reg-num">2</div><div><strong>Ative o DTE</strong> (Domicílio Tributário Eletônico): obrigatório para pessoas jurídicas e Tquiparadas inscritas no Cadastro Econômico, facultativo para pessoa natural. A ciencia de uma comunicação vale no dia da consulta ou, se não houver consulta, no 15¹ dia da disponibilização (art. 23).</div></li>
       <li class="reg-item"><div class="reg-num">3</div><div><strong>Emita NFS-e em toda prestação</strong>, inclusive nas imunes ou isentas (art. 59 e art. 107, II), e faça a declaração mensal de serviços prestados e tomados (art. 107, III). O ISS é pago até o dia 10 do mês seguinte (art. 106). No regime de valor fixo o lançamento é anual e pode ser pago em parcelas mensais (art. 106, I).</div></li>
       <li class="reg-item"><div class="reg-num">4</div><div><strong>Atrasou o pagamento?</strong> Multa de mora de 0,33% por dia de atraso, limitada a 20%, mais juros de mora pela Selic (art. 39 e art. 175). O débito não pago no vencimento pode ser inscrito em dívida ativa.</div></li>
       <li class="reg-item"><div class="reg-num">5</div><div><strong>Recebeu lançamento de ofício?</strong> Multa de 75% sobre o tributo; 100% em fraude, sonegação ou conluio; 150% na reincidência (art. 176). Há redução de 50% pagando no prazo da impugnação, 40% parcelando nesse prazo, 30% pagando depois e antes da dívida ativa, e 20% parcelando antes da dívida ativa; mais 10 pontos percentuais em caso de atenuante (art. 179).</div></li>
@@ -350,7 +305,7 @@ details.panel .panel-body{padding:0 18px 18px;}
       <li class="reg-item"><div class="reg-num">9</div><div><strong>Dívida pequena é cancelada de ofício:</strong> abaixo de R$ 1.200,00 por CPF ou CNPJ (valor do custo de cobrança até a publicação do decreto), depois de esgotadas a cobrança administrativa e o protesto (art. 44).</div></li>
       <li class="reg-item"><div class="reg-num">10</div><div><strong>REFIS reaberto:</strong> de 1º de janeiro a 31 de dezembro de 2027, para débitos vencidos até 31/12/2026, nas condições da Lei Complementar nº 2.965/2025 (art. 218).</div></li>
     </ol>
-    <p class="fonte">A lei ainda depende de sanção e de regulamento em até 180 dias (art. 216). O Programa de Conformidade e os demais benefícios do Título VI só produzem efeitos a partir do decreto que declarar o início (art. 61, § 4º).</p>
+    <p class="fonte">A lei ainda depende de sanção e de regulamento em até 180 dias (art. 216). O Programa de Conformidade e os demais benefícios do Título VI só produzem efeitos a partir do decreto que declarar o início (art. 61, § 4¼).</p>
   </section>
 </div>
 </main>
@@ -511,7 +466,7 @@ async function loadData() {
     status.textContent = 'Digite sua profissão ou atividade, ou escolha um grupo de serviços para ver a lista.';
     render();
   } catch (_) {
-    status.textContent = 'Não foi possível carregar os dados de tributos agora. Atualize a página para tentar de novo.';
+    status.textContent = 'Não foi possível carregar com os dados de tributos agora. Atualize a página para tentar de novo.';
     status.setAttribute('role', 'alert');
   }
 }
